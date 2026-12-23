@@ -21,6 +21,13 @@ def rows(path):
 
 
 class ExportTest(unittest.TestCase):
+    def test_published_recipe(self):
+        guide = SAMPLE.with_name("index.html").read_text(encoding="utf-8")
+        self.assertIn(f"beet export --library -f csv -i {KEYS} -o catalog.csv", guide)
+        self.assertIn('href="sample.csv"', guide)
+        self.assertIn('music-catalog-check catalog.csv --format json', guide)
+        self.assertIn('music-catalog-toolkit==0.2.1', guide)
+
     def test_export(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
