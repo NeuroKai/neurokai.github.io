@@ -1,0 +1,27 @@
+name: Test a beets CSV export
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['beets/**', '.github/tests/beets_export.py', '.github/workflows/beets.yml']
+  push:
+    branches: [main]
+    paths: ['beets/**', '.github/tests/beets_export.py', '.github/workflows/beets.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the exporter and verified checker in a new environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/music"
+          echo "$RUNNER_TEMP/music/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/music/bin/python" -m pip install --only-binary=:all: beets==2.15.0
+          echo 'music-catalog-toolkit==0.2.1 --hash=sha256:b8f299c834a144868f8addc70db90982af4b89d9b2be013bb0b5d5fda0742066' > "$RUNNER_TEMP/toolkit.txt"
+          "$RUNNER_TEMP/music/bin/python" -m pip install --no-deps --only-binary=:all: --require-hashes -r "$RUNNER_TEMP/toolkit.txt"
+      - name: Exercise the exporter and validator against a synthetic library
+        run: python .github/tests/beets_export.py

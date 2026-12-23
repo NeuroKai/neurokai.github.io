@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a beets CSV export for ISRC and UPC conflicts | NeuroKai</title>
+  <meta name="description" content="Use the beets export plugin and a local validator to detect conflicting UPCs, repeated ISRCs and missing recording identifiers. Includes a four-track sample CSV.">
+  <link rel="canonical" href="https://neurokai.github.io/beets/">
+  <link rel="icon" href="../logo.png">
+  <meta property="og:title" content="Check a beets music library export">
+  <meta property="og:description" content="Four tracks, one conflicting barcode and one repeated recording identifier. Reproduce the results with the beets export plugin.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://neurokai.github.io/beets/">
+  <meta property="og:image" content="https://neurokai.github.io/logo.png">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f5f3ef;color:#111;font:18px/1.6 system-ui,sans-serif}
+    main{max-width:880px;margin:auto;padding:0 clamp(16px,4vw,40px) 48px}
+    nav,footer,.links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    nav,footer{padding:22px 0;font:14px/1.5 ui-monospace,monospace;border-bottom:1px solid #aaa}
+    nav a:first-child{letter-spacing:.1em;text-decoration:none;font-weight:700}
+    nav a:first-child:before{content:"";display:inline-block;width:11px;height:11px;background:#fa290e;margin-right:10px}
+    a{color:inherit;text-underline-offset:4px}a:hover{color:#9e1807}
+    h1{font-size:clamp(42px,7.3vw,78px);line-height:1;letter-spacing:-.055em;max-width:17ch;margin:44px 0 24px}
+    h2{font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.04em;margin:44px 0 18px;border-top:1px solid;padding-top:20px}
+    h2 small{font:15px ui-monospace,monospace;color:#9e1807;margin-right:.7em}
+    .lead{font-size:clamp(18px,2.6vw,23px);max-width:58ch}
+    .links{justify-content:flex-start;margin:28px 0;font-size:16px;font-weight:650}
+    .button{padding:12px 18px;color:white;background:#111;border-radius:4px;text-decoration:none}
+    .button:hover{background:#9e1807;color:#fff}
+    code,pre,td{font:15px/1.55 ui-monospace,monospace}
+    code{overflow-wrap:anywhere;background:#e6e3de;padding:1px 4px}
+    pre{overflow:auto;background:#111;color:#f5f3ef;padding:20px;border-radius:4px}
+    table{border-collapse:collapse;width:100%;text-align:left}
+    th,td{border-bottom:1px solid #c7c3bb;padding:12px 4px;overflow-wrap:anywhere}
+    th{font-size:15px}
+    details{font-size:16px;padding:13px 0;border-top:1px solid #c7c3bb}
+    summary{font-weight:650;cursor:pointer}
+    footer{border-bottom:0;border-top:1px solid;margin-top:44px}
+    @media(max-width:500px){td{font-size:12px}th{font-size:13px}pre{font-size:13px}body{font-size:16px}}
+  </style>
+</head>
+<body>
+<main>
+<nav><a href="../">NEUROKAI</a><span>FIELD NOTES / MUSIC METADATA</span></nav>
+<article>
+<h1>Check a beets CSV export</h1>
+<p class="lead">Two album tracks share a barcode. A recording appears on both an album and a single. Which rows deserve a second look?</p>
+<div class="links">
+  <a class="button" href="sample.csv" download>Download four fictional tracks</a>
+  <a href="../music-catalog-toolkit/#en">Open validator</a>
+</div>
+<p>Choose <strong>Open CSV</strong> in the validator and select the sample. Expect <strong>1 error and 1 review</strong>. The file stays in your browser.</p>
+<details lang="pt-BR"><summary>Como conferir o CSV em português</summary>
+<p>Baixe o <a href="sample.csv" download>exemplo fictício</a>. No <a href="../music-catalog-toolkit/#pt">validador em português</a>, selecione <strong>Abrir CSV</strong>. O mesmo código de barras aparece nos lançamentos Luz e Outro. Confira também se “Sol, ao vivo” é a mesma gravação no álbum e no single. O resultado esperado é um erro e uma revisão.</p></details>
+<details lang="es"><summary>Cómo revisar el CSV en español</summary>
+<p>Descarga el <a href="sample.csv" download>ejemplo ficticio</a>. En el <a href="../music-catalog-toolkit/#es">validador en español</a>, pulsa <strong>Abrir CSV</strong>. Los lanzamientos Luz y Outro comparten un código de barras. Comprueba también si “Sol, ao vivo” es la misma grabación en el álbum y en el sencillo. El resultado esperado es un error y una revisión.</p></details>
+<h2><small>01</small>Read the findings</h2>
+<table>
+<thead><tr><th scope="col">Tracks included</th><th scope="col">Errors</th><th scope="col">Reviews</th><th scope="col">CLI exit</th></tr></thead>
+<tbody>
+<tr><td>First two</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>First three</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>All four</td><td>1</td><td>1</td><td>1</td></tr>
+</tbody></table>
+<p><strong>Luz</strong> has two tracks. Both rows use <code>036000291452</code>. Row three repeats the ISRC of “Sol, ao vivo” on the single <strong>Sol</strong>. Check whether the recordings match. Row four puts that first barcode on a different release, <strong>Outro</strong>. Verify the source before changing a code.</p>
+<h2><small>02</small>Export four fields locally</h2>
+<p>In an existing beets library with the <a href="https://docs.beets.io/en/stable/plugins/export.html">export plugin</a> enabled, use an empty working folder. The command writes a new file and can overwrite a file with the same name.</p>
+<pre tabindex="0">beet export --library -f csv -i title,album,isrc,barcode -o catalog.csv</pre>
+<p>This reads library records. It needs no audio upload. Keep your export private and preserve leading zeros. Open it directly in the validator or run the CLI in a separate Python environment.</p>
+<pre tabindex="0">python -m pip install music-catalog-toolkit==0.2.1
+music-catalog-check catalog.csv --format json</pre>
+<p>For the downloaded example, replace <code>catalog.csv</code> with <code>sample.csv</code>. An exit code of 1 means validation errors were found. Exit 2 indicates a command or input problem.</p>
+<h2><small>03</small>Know what the export leaves out</h2>
+<p>This example uses album titles as release identities. Separate editions with the same title can hide a conflict. If you have a reliable release identifier, add a complete <code>release_id</code> column. The example assumes one ISRC per row and a 12 or 13 digit barcode. Missing codes may be expected in a personal collection. Format checks cannot establish ownership or confirm delivery.</p>
+<p>Our <a href="https://github.com/NeuroKai/neurokai.github.io/blob/main/.github/tests/beets_export.py">compatibility test</a> builds temporary libraries with two, three and four tracks, exports each with beets 2.15.0 and checks the installed Toolkit 0.2.1. <a href="https://github.com/NeuroKai/neurokai.github.io/actions/workflows/beets.yml">See the runs</a>.</p>
+<p>This independent guide is maintained by NeuroKai. If your results differ, <a href="https://github.com/NeuroKai/music-catalog-toolkit/issues/4">share the version, sample size and counts</a>. Please use fictional data only.</p>
+</article>
+<footer><a href="../catalog-checks/">When can tracks share a UPC?</a>
+<a href="https://github.com/NeuroKai/music-catalog-toolkit">Source and CLI</a></footer>
+</main>
+</body>
+</html>

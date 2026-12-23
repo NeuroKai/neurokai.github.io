@@ -50,9 +50,9 @@
   <a href="catalog.csv" download>Download sample CSV</a>
 </div>
 <details lang="pt-BR"><summary>Duas faixas podem ter o mesmo UPC?</summary>
-<p>Sim, se fizerem parte do mesmo lançamento. Abra o <a href="../music-catalog-toolkit/">validador</a> e escolha <strong>Clean example</strong>. Troque o segundo <code>demo-01</code> por <code>demo-02</code> e clique em <strong>Validate</strong>. O mesmo código de barras agora aparece em dois produtos distintos. Confira os IDs de origem antes de corrigir a planilha.</p></details>
+<p>Sim, se fizerem parte do mesmo lançamento. Abra o <a href="../music-catalog-toolkit/#pt">validador</a> e escolha <strong>Exemplo válido</strong>. Troque o segundo <code>demo-01</code> por <code>demo-02</code> e clique em <strong>Validar</strong>. O mesmo código de barras agora aparece em dois produtos distintos. Confira os IDs de origem antes de corrigir a planilha.</p></details>
 <details lang="es"><summary>¿Pueden dos pistas compartir el mismo UPC?</summary>
-<p>Sí, si pertenecen al mismo lanzamiento. Abre el <a href="../music-catalog-toolkit/">validador</a> y selecciona <strong>Clean example</strong>. Cambia el segundo <code>demo-01</code> por <code>demo-02</code> y pulsa <strong>Validate</strong>. Ahora el mismo código de barras aparece en dos productos. Comprueba sus identificadores originales antes de cambiar la hoja.</p></details>
+<p>Sí, si pertenecen al mismo lanzamiento. Abre el <a href="../music-catalog-toolkit/#es">validador</a> y selecciona <strong>Ejemplo válido</strong>. Cambia el segundo <code>demo-01</code> por <code>demo-02</code> y pulsa <strong>Validar</strong>. Ahora el mismo código de barras aparece en dos productos. Comprueba sus identificadores originales antes de cambiar la hoja.</p></details>
 <h2><small>01</small>Change one cell</h2>
 <p>Choose <strong>Clean example</strong> in the validator. The two fictional recordings have different ISRCs and share a product ID. Change only the second product ID to <code>demo-02</code> and choose <strong>Validate</strong>.</p>
 <table>
@@ -66,8 +66,8 @@
 <h2><small>02</small>Check the recording separately</h2>
 <p>An ISRC identifies a recording. An identical recording on an album and a compilation can legitimately reuse an ISRC. If one title says “Live” and the other says “Studio”, check the audio source and assignment records. The validator flags repeated ISRCs for review. It cannot prove that two recordings are identical.</p>
 <h2><small>03</small>Reproduce it in Python</h2>
-<p>In a fresh Python 3.9+ environment, install the tested revision with Git available. Run this from the folder containing the downloaded <code>catalog.csv</code>.</p>
-<pre tabindex="0">python -m pip install "git+https://github.com/NeuroKai/music-catalog-toolkit.git@b500a0769096d6cd31ec9cc67f757ac19e32f9f3"
+<p>In a fresh Python 3.9+ environment, install the tested package. Run this from the folder containing the downloaded <code>catalog.csv</code>.</p>
+<pre tabindex="0">python -m pip install music-catalog-toolkit==0.2.1
 music-catalog-check catalog.csv --format json</pre>
 <p>The original sample prints <code>[]</code> and exits 0. After the edit, expect a single error and exit 1. Exit 2 means the input or invocation needs attention.</p>
 <h2><small>04</small>Run the check on pull requests</h2>
@@ -76,6 +76,7 @@ music-catalog-check catalog.csv --format json</pre>
   with:
     catalog: catalog-checks/catalog.csv</pre>
 <p>Set the path and workflow filters to match your repository. Only counts are printed by the checker. Use synthetic files in public projects. Keep sensitive data on approved systems.</p>
+<p>Already using beets? <a href="../beets/">Check a library export</a> with the same validator.</p>
 </article>
 <footer><a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md">Validation rules</a>
 <a href="https://github.com/NeuroKai/music-catalog-toolkit/issues/4">Report a synthetic test result</a>
