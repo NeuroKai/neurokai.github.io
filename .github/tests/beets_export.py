@@ -28,6 +28,27 @@ class ExportTest(unittest.TestCase):
         self.assertIn('music-catalog-check catalog.csv --format json', guide)
         self.assertIn('music-catalog-toolkit==0.2.1', guide)
 
+    def test_linked_mp3tag_sample(self):
+        guide = SAMPLE.with_name("index.html").read_text(encoding="utf-8")
+        self.assertIn('href="../mp3tag/"', guide)
+        folder = SAMPLE.parents[1] / "mp3tag"
+        template = (folder / "catalog.mte").read_text(encoding="utf-8").strip()
+        self.assertIn(template, (folder / "index.html").read_text(encoding="utf-8"))
+        sample = folder / "sample.csv"
+        with sample.open(encoding="utf-8", newline="") as stream:
+            header, first, last = csv.reader(stream, delimiter=";", strict=True)
+        self.assertEqual(header, KEYS.split(","))
+        self.assertEqual(first[0].splitlines(), ["Luz, parte 1", "(acústica)"])
+        self.assertEqual(last, ['Mar "ao vivo"', 'Noite; lado A', '', '036000291452'])
+        result = subprocess.run(
+            ["music-catalog-check", str(sample), "--format", "json"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [
+            {"severity": "error", "message": 'Mar "ao vivo": missing ISRC'}
+        ])
+
     def test_export(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
