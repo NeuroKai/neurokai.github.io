@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mp3tag CSV export template for ISRC and barcode checks | NeuroKai</title>
+<meta name="description" content="Export titles, albums, ISRCs and barcodes from Mp3tag. Try a UTF-8 sample with quotes, semicolons and line breaks in a local music catalog validator.">
+<link rel="canonical" href="https://neurokai.github.io/mp3tag/">
+<link rel="icon" href="../logo.png">
+<meta property="og:title" content="Check an Mp3tag CSV export">
+<meta property="og:description" content="A four-field export template and a two-track test for tricky titles and missing ISRCs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://neurokai.github.io/mp3tag/">
+<meta property="og:image" content="https://neurokai.github.io/logo.png">
+<style>
+    *{box-sizing:border-box}body{margin:0;background:#f5f3ef;color:#111;font:18px/1.6 system-ui,sans-serif}
+    main{max-width:880px;margin:auto;padding:0 clamp(16px,4vw,40px) 48px}
+    nav,footer,.links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+    nav,footer{padding:22px 0;font:14px/1.5 ui-monospace,monospace;border-bottom:1px solid #aaa}
+    nav a:first-child{letter-spacing:.1em;text-decoration:none;font-weight:700}
+    nav a:first-child:before{content:"";display:inline-block;width:11px;height:11px;background:#fa290e;margin-right:10px}
+    a{color:inherit;text-underline-offset:4px}a:hover{color:#9e1807}
+    h1{font-size:clamp(42px,7.3vw,78px);line-height:1;letter-spacing:-.055em;max-width:17ch;margin:44px 0 24px}
+    h2{font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.04em;margin:44px 0 18px;border-top:1px solid;padding-top:20px}
+    h2 small{font:15px ui-monospace,monospace;color:#9e1807;margin-right:.7em}
+    .lead{font-size:clamp(18px,2.6vw,23px);max-width:58ch}
+    .links{justify-content:flex-start;margin:28px 0;font-size:16px;font-weight:650}
+    .button{padding:12px 18px;color:white;background:#111;border-radius:4px;text-decoration:none}
+    .button:hover{background:#9e1807;color:#fff}
+    code,pre,td{font:15px/1.55 ui-monospace,monospace}
+    code{overflow-wrap:anywhere;background:#e6e3de;padding:1px 4px}
+    pre{overflow:auto;background:#111;color:#f5f3ef;padding:20px;border-radius:4px}
+    table{border-collapse:collapse;width:100%;text-align:left}
+    th,td{border-bottom:1px solid #c7c3bb;padding:12px 4px;overflow-wrap:anywhere}
+    th{font-size:15px}
+    details{font-size:16px;padding:13px 0;border-top:1px solid #c7c3bb}
+    summary{font-weight:650;cursor:pointer}
+    footer{border-bottom:0;border-top:1px solid;margin-top:44px}
+    @media(max-width:500px){td{font-size:12px}th{font-size:13px}pre{font-size:13px}body{font-size:16px}}
+  </style>
+</head>
+<body>
+<main>
+<nav><a href="../">NEUROKAI</a><span>FIELD NOTES / MUSIC METADATA</span></nav>
+<article>
+<h1>Check an Mp3tag CSV export</h1>
+<p class="lead">Can a title span two lines without breaking your catalog? This sample has two tracks, one missing ISRC and a barcode that starts with zero.</p>
+<div class="links">
+<a class="button" href="sample.csv" download>Download two fictional tracks</a>
+<a href="../music-catalog-toolkit/#en">Open validator</a>
+</div>
+<p>Choose <strong>Open CSV</strong> and load the sample. Expect one error for <strong>Mar “ao vivo”</strong>. In the last row, replace the empty ISRC (<code>""</code>) with <code>"ZZAAA2600002"</code> and validate again. Both tracks now pass. They belong to one album, so they can share a barcode.</p>
+<details lang="pt-BR"><summary>Conferir a exportação em português</summary>
+<p>Baixe o <a download href="sample.csv">CSV fictício</a> e use <strong>Abrir CSV</strong> no <a href="../music-catalog-toolkit/#pt">validador</a>. Falta o ISRC de Mar “ao vivo”. Na última linha, troque <code>""</code> por <code>"ZZAAA2600002"</code> e valide novamente. O resultado deve ficar sem erros. Para exportar no Mp3tag, crie uma configuração em Arquivo → Exportar, cole o <a href="#template">modelo</a> e salve em um CSV novo.</p></details>
+<details lang="es"><summary>Comprobar la exportación en español</summary>
+<p>Descarga el <a download href="sample.csv">CSV ficticio</a> y usa <strong>Abrir CSV</strong> en el <a href="../music-catalog-toolkit/#es">validador</a>. Falta el ISRC de Mar “ao vivo”. En la última fila, cambia <code>""</code> por <code>"ZZAAA2600002"</code> y vuelve a validar. Deben quedar cero errores. En Mp3tag crea una configuración en Archivo → Exportar, pega la <a href="#template">plantilla</a> y guarda un CSV nuevo.</p></details>
+<h2 id="template"><small>01</small>Export four fields</h2>
+<p>In Mp3tag for Windows, select a few test tracks. Choose <strong>File → Export</strong> (Ctrl+E), create a new configuration and paste the complete template below. Save the configuration, select it and export to a new CSV with appending and grouping turned off.</p>
+<p><a href="catalog.mte" download>Download the Mp3tag template (.mte)</a></p>
+<pre tabindex="0">$filename(csv,utf-8)title;album;isrc;barcode
+$loop(%_filename_ext%)"$replace($meta_sep(title,|),","")";"$replace($meta_sep(album,|),","")";"$replace($meta_sep(isrc,|),","")";"$replace($meta_sep(barcode,|),","")"
+$loopend()</pre>
+<p>The template wraps each value in quotes and doubles internal quotes. A semicolon inside the album stays in that field. A line break inside the title stays in that track. File names set the sort order and are omitted from the CSV.</p>
+<h2><small>02</small>Read the result</h2>
+<p>Open the UTF-8 file directly in the validator to keep leading zeros. Multiple values in one tag are joined with <code>|</code>. Check those manually because each row needs one ISRC and one barcode. Separate editions with identical album titles need a complete <code>release_id</code> column to distinguish them.</p>
+<p>Use the example codes only in the sample. For real tracks, check the source metadata. Keep exports private. The validator works locally and cannot confirm ownership or delivery.</p>
+<p>This independent recipe uses the <a href="https://docs.mp3tag.de/export/">Mp3tag export syntax</a> and addresses a <a href="https://community.mp3tag.de/t/about-the-standard-csv-export-format/72011">CSV quoting problem</a>. The sample tests the validator. To help check the desktop export, <a href="https://github.com/NeuroKai/music-catalog-toolkit/issues/4">report your app version, track count and findings</a> using fictional tracks only.</p>
+</article>
+<footer><a href="../beets/">Export from beets</a>
+<a href="../music-catalog-toolkit/roundtrip.html">Check for lost barcode zeros</a></footer>
+</main>
+</body>
+</html>

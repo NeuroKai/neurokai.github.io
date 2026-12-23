@@ -74,6 +74,7 @@ music-catalog-check catalog.csv --format json</pre>
 <p>This example uses album titles as release identities. Separate editions with the same title can hide a conflict. If you have a reliable release identifier, add a complete <code>release_id</code> column. The example assumes one ISRC per row and a 12 or 13 digit barcode. Missing codes may be expected in a personal collection. Format checks cannot establish ownership or confirm delivery.</p>
 <p>Our <a href="https://github.com/NeuroKai/neurokai.github.io/blob/main/.github/tests/beets_export.py">compatibility test</a> builds temporary libraries with two, three and four tracks, exports each with beets 2.15.0 and checks the installed Toolkit 0.2.1. <a href="https://github.com/NeuroKai/neurokai.github.io/actions/workflows/beets.yml">See the runs</a>.</p>
 <p>This independent guide is maintained by NeuroKai. If your results differ, <a href="https://github.com/NeuroKai/music-catalog-toolkit/issues/4">share the version, sample size and counts</a>. Please use fictional data only.</p>
+<p>Working from audio tags instead of a library database? Try the <a href="../mp3tag/">Mp3tag export template</a> for the same four columns, including titles with embedded quotes.</p>
 </article>
 <footer><a href="../catalog-checks/">When can tracks share a UPC?</a>
 <a href="https://github.com/NeuroKai/music-catalog-toolkit">Source and CLI</a></footer>

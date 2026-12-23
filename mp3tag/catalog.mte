@@ -1,0 +1,3 @@
+$filename(csv,utf-8)title;album;isrc;barcode
+$loop(%_filename_ext%)"$replace($meta_sep(title,|),","")";"$replace($meta_sep(album,|),","")";"$replace($meta_sep(isrc,|),","")";"$replace($meta_sep(barcode,|),","")"
+$loopend()
