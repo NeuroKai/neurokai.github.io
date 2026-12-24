@@ -1,0 +1,31 @@
+// Numeric fixtures in memory. No recordings or network access required.
+const assert = require('node:assert/strict');
+const report = require('../../audio-lab/meter.js');
+const blank=new Float32Array(48000), take=blank.slice();
+for(let i=0;i<take.length;i+=359)take[i]=.5;
+const single=report(take);
+// FFmpeg ebur128 reports -28.4 LUFS on this mono fixture.
+assert.ok(Math.abs(single.lufs+28.4)<.05);
+assert.equal(single.channels,1);
+assert.equal(single.samplePeakDbfs,-6.021);
+assert.equal(report(blank).lufs,null);
+assert.equal(report(take.subarray(0,100)).lufs,null);
+assert.throws(()=>report(Float32Array.of(NaN)));
+assert.throws(()=>report(blank,blank.subarray(2)));
+assert.deepEqual(report(blank).flags,[{code:'silent',seconds:0}]);
+const codes=r=>r.flags.map(f=>f.code);
+const dual=report(take,take);
+assert.equal(dual.correlation,1);
+assert.equal(dual.worstMonoLossDb,0);
+assert.ok(Math.abs(dual.lufs-single.lufs-3.01)<.01);
+assert.ok(codes(report(take,blank)).includes('channel'));
+const flipped=take.map((v,i)=>i>=24000?-v:v);
+assert.deepEqual(report(take,flipped).flags,[{code:'mono',seconds:.5}]);
+const pad=new Float32Array(48000*6);
+pad.set(take,48000);
+pad.fill(1,48000*1.5,48000*1.5+4);
+const hot=report(pad);
+assert.deepEqual(codes(hot),['rail','over','head','tail']);
+assert.ok(hot.estimatedTruePeakDbtp>0);
+assert.equal(hot.flags[0].seconds,1.5);
+console.log('Meter checks passed',single.lufs,dual.lufs);
