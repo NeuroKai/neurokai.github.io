@@ -1,6 +1,13 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const strings={
+ lesson:'Aos 0:39, a soma em mono perde 8,4 dB. Isso não indica qual instrumento mudou. Teste uma mix sua, ouça o refrão e alterne Mono. O que perdeu força?|At 0:39 the mono downmix loses 8.4 dB. This does not identify the instrument. Load your own mix, play the chorus and toggle Mono. What gets quieter?|A los 0:39 la suma en mono pierde 8,4 dB. No identifica el instrumento. Abre tu mezcla, escucha el estribillo y alterna Mono. ¿Qué pierde fuerza?',
+ tryit:'Testar minha mix|Check my mix|Probar mi mezcla',
+ link:'Copiar link do exemplo|Copy example link|Copiar enlace del ejemplo',
+ done:'Link do exemplo copiado. Nenhum dado seu incluído.|Example link copied. No personal data included.|Enlace del ejemplo copiado sin datos personales.',
+ code:'Código no GitHub|GitHub source|Código en GitHub',
+ give:'Relatar problema no GitHub|Report a problem on GitHub|Informar de un problema en GitHub',
+ issue:'Qual passo falhou? O que você esperava? Qual navegador e idioma? Use um caso fictício. Não envie áudio, nomes, relatórios privados ou arquivos.|Which step failed? What did you expect? Which browser and language? Use a synthetic case. Omit audio, names, private reports and attachments.|¿Qué paso falló? ¿Qué esperabas? ¿Qué navegador e idioma? Usa un ejemplo ficticio. No incluyas audio, nombres, informes privados ni archivos.',
  lab:'Análise de áudio|Mix check|Análisis de audio',
  title:'Confira sua mix|Check your mix|Revisa tu mezcla',
  line:'antes de lançar.|before release.|antes de publicar.',
@@ -80,6 +87,7 @@ function language(){
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=tr(el.dataset.t));
   $('seek').setAttribute('aria-label',['Posição em segundos','Position in seconds','Posición en segundos'][lang]);
   document.querySelector('footer a').hash=letters[lang];
+  $('give').search=new URLSearchParams({title:'[Audio Lab] ',body:tr('issue')});
   render();
 }
 function fail(s=''){$('fail').hidden=!s;paint('fail',s)}
@@ -94,6 +102,7 @@ async function load(f,i){
     await new Promise(resolve=>setTimeout(resolve,20));
     const report=audioReport(buf.getChannelData(0),buf.numberOfChannels===2?buf.getChannelData(1):null);
     if(!tracks[0]?.buf)tracks=[];
+    clearDemo();
     if(!tracks.length)i=0;
     tracks[i]={buf,report,name:f.name};at=0;active=i;
     $('mono').setAttribute('aria-pressed',false);
@@ -116,7 +125,7 @@ $('sample').onclick=()=>{
   tracks=[{report:{seconds:60,channels:2,lufs:-12.4,samplePeakDbfs:-.2,estimatedTruePeakDbtp:.3,
     peakSeconds:13.25,rmsDbfs:-15.5,crestDb:15.3,rightMinusLeftDb:.3,correlation:.54,worstMonoLossDb:8.4,
     leadSeconds:.02,tailSeconds:.4,flags:[{code:'over',seconds:13.25},{code:'mono',seconds:39}]}}];
-  active=0;render()
+  active=0;render();$('name').focus({preventScroll:true})
 };
 function entries(el,list){
   el.replaceChildren();
@@ -132,6 +141,9 @@ function render(){
   if(!track){paint('name','');paint('one','');paint('two','');$('notes').replaceChildren();art();return}
   const {buf,report:r}=track;
   $('listen').hidden=$('ref').hidden=!buf;
+  $('lesson').hidden=!!buf;
+  $('replace').classList.toggle('green',!buf);
+  paint('replace',tr(buf?'replace':'tryit'));
   if($('rescue'))$('rescue').hidden=!buf;
   $('switch').hidden=$('delta').hidden=!both;
   paint('name',buf?track.name:tr('example'));
@@ -153,9 +165,9 @@ function render(){
     [tr('corr'),r.correlation?.toFixed(3)??'N/A'],[tr('intro'),number(r.leadSeconds,'s')],[tr('end'),number(r.tailSeconds,'s')]]);
   $('notes').replaceChildren();
   for(const flag of r.flags.length?r.flags:[{code:'ok',seconds:r.peakSeconds}]){
-    const line=document.createElement('div'),button=document.createElement('button'),p=document.createElement('p');
+    const line=document.createElement('div'),button=document.createElement(buf?'button':'time'),p=document.createElement('p');
     button.textContent=clock(flag.seconds)+'.'+String(Math.floor(flag.seconds*10)%10);button.disabled=!buf||loading;
-    button.onclick=()=>seek(Math.max(0,flag.seconds-.4));
+    if(buf)button.onclick=()=>seek(Math.max(0,flag.seconds-.4));
     p.textContent=tr(flag.code);line.append(button,p);$('notes').append(line)
   }
   if(buf){$('seek').max=buf.duration;plot()}
@@ -220,7 +232,12 @@ function swap(i){
 }
 $('one').onclick=()=>swap(0);$('two').onclick=()=>swap(1);
 $('detach').onclick=()=>{pause();tracks.length=1;active=0;at=0;render()};
-$('reset').onclick=()=>{pause();tracks=[];active=0;at=0;cols=[];fail();render()};
+function clearDemo(){
+  if(location.protocol.startsWith('http')&&new URLSearchParams(location.search).has('demo')){
+    history.replaceState(null,'',location.pathname+location.hash)
+  }
+}
+$('reset').onclick=()=>{clearDemo();pause();tracks=[];active=0;at=0;cols=[];fail();render();document.querySelector('#intro button').focus()};
 function reportJSON(){
   return JSON.stringify({schema:'neurokai-audio-lab/1',example:!current().buf,analysisHz:48000,
     A:tracks[0].report,B:tracks[1]?.report},null,2)
@@ -234,6 +251,12 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(tr('prompt')+'\n'+reportJSON());paint('feedback',tr('copied'))}
   catch{paint('feedback',tr('noCopy'))}
 };
+$('share').onclick=async()=>{
+  const url='https://neurokai.github.io/audio-lab/?demo=1#'+['pt','en','es'][lang];
+  try{await navigator.clipboard.writeText(url);paint('feedback',tr('done'))}
+  catch{paint('feedback',url)}
+};
 window.onresize=()=>current()?.buf?plot():art();
 window.onhashchange=language;
 language();
+if(new URLSearchParams(location.search).get('demo')==='1')$('sample').click();
