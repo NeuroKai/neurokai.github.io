@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Check a demo or compare two mixes for loudness, true peak and mono compatibility. Free in-browser audio analysis with timestamps and no file upload.">
+<title>NeuroKai Audio Lab • Mix check &amp; mono test</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M3 15v6M10 8v20M17 3v30M24 11v14M31 16v4" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>Audio Lab <b>NEUROKAI</b></div>
+<nav aria-label="Language"><a lang="pt-BR" href="#pt">PT</a><a href="#en" lang="en">EN</a><a href="#es" lang="es">ES</a></nav>
+</header>
+<main>
+<input id="file" type="file" hidden accept="audio/*,.wav,.flac,.mp3,.m4a,.ogg,.opus">
+<section id="intro">
+<canvas id="art" aria-hidden="true"></canvas>
+<span class="eyebrow" data-t="lab">Mix check</span>
+<h1><span data-t="title">Check your mix</span><br><em data-t="line">before release.</em></h1>
+<p data-t="lead">Find peaks, hear what changes in mono and compare two versions. Your audio stays on this device.</p>
+<div class="row"><button class="green" data-load="0" data-t="open">Choose audio</button><button id="sample" data-t="sample">Example report</button></div>
+<small data-t="limit"></small>
+</section>
+<div id="loading" hidden role="status" data-t="wait"></div>
+<p id="fail" role="alert" hidden></p>
+<section id="desk" hidden>
+<div class="row spread"><div class="track"><span class="eyebrow" id="meta"></span><h2 id="name"></h2></div>
+<div class="row"><button data-load="0" data-t="replace"></button><button data-load="1" id="ref" data-t="ref"></button><button id="reset" data-t="clear"></button></div></div>
+<div id="listen">
+<div id="chart"><canvas id="wave"></canvas><input id="seek" type="range" min="0" step=".01" value="0"></div>
+<div class="row spread"><div class="row"><button id="play" class="green" data-t="play"></button><time id="time"></time></div>
+<div class="row"><button id="mono" aria-pressed="false">Mono</button><button id="match" aria-pressed="true" data-t="match" hidden></button></div></div></div>
+<div class="row" id="switch" hidden><button id="one"></button><button id="two"></button><button id="detach" data-t="detach"></button></div>
+<p id="delta" hidden></p>
+<div id="meters"></div>
+<div id="advice"><div class="eyebrow" data-t="review"></div><div id="notes"></div></div>
+<details><summary data-t="tech"></summary><div id="more"></div><small data-t="caveat"></small></details>
+<div class="row bottom"><button data-t="save" id="save"></button><button data-t="copy" id="copy"></button><!-- studio --></div>
+<small id="feedback" role="status"></small>
+</section>
+<section class="steps">
+<article><span class="eyebrow">01 / DEMO</span><h3 data-t="d"></h3><p data-t="dt"></p></article>
+<article><span class="eyebrow">02 / MIX</span><h3 data-t="m"></h3><p data-t="mt"></p></article>
+<article><span class="eyebrow">03 / A + B</span><h3 data-t="r"></h3><p data-t="rt"></p></article>
+</section>
+</main>
+<footer><span data-t="privacy"></span><a href="https://neurokai.github.io/music-catalog-toolkit/" data-t="catalog"></a></footer>
+<noscript>This local audio tool requires JavaScript.</noscript>
+<script src="meter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
