@@ -9,6 +9,7 @@ const strings={
  give:'Relatar problema no GitHub|Report a problem on GitHub|Informar de un problema en GitHub',
  issue:'Qual passo falhou? O que você esperava? Qual navegador e idioma? Use um caso fictício. Não envie áudio, nomes, relatórios privados ou arquivos.|Which step failed? What did you expect? Which browser and language? Use a synthetic case. Omit audio, names, private reports and attachments.|¿Qué paso falló? ¿Qué esperabas? ¿Qué navegador e idioma? Usa un ejemplo ficticio. No incluyas audio, nombres, informes privados ni archivos.',
  lab:'Análise de áudio|Mix check|Análisis de audio',
+ pageTitle:'Análise de áudio e teste em mono|Mix check & mono test|Análisis de audio y prueba en mono',
  title:'Confira sua mix|Check your mix|Revisa tu mezcla',
  line:'antes de lançar.|before release.|antes de publicar.',
  lead:'Ache picos, ouça o que muda em mono e compare duas versões. Seu áudio fica no dispositivo.|Find peaks, hear what changes in mono and compare versions. Your audio stays on your device.|Encuentra picos, escucha qué cambia en mono y compara dos versiones. El audio se queda en tu dispositivo.',
@@ -75,7 +76,9 @@ const current=()=>tracks[active];
 const tr=k=>strings[k].split('|')[lang];
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const paint=(id,s)=>$(id).textContent=s;
-const number=(n,unit='')=>n===null?'N/A':n.toFixed(1)+' '+unit;
+const decimal=()=>lang===1?'.':',';
+const fixed=(n,digits)=>n.toFixed(digits).replace('.',decimal());
+const number=(n,unit='')=>n===null?'N/A':fixed(n,1)+' '+unit;
 const pressed=id=>$(id).getAttribute('aria-pressed')==='true';
 function language(){
   const letters=['pt','en','es'];
@@ -83,6 +86,7 @@ function language(){
   if(lang<0) lang=letters.indexOf(navigator.language.slice(0,2));
   if(lang<0) lang=1;
   document.documentElement.lang=['pt-BR','en','es'][lang];
+  document.title='NeuroKai Audio Lab • '+tr('pageTitle');
   document.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',i===lang));
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=tr(el.dataset.t));
   $('seek').setAttribute('aria-label',['Posição em segundos','Position in seconds','Posición en segundos'][lang]);
@@ -162,11 +166,11 @@ function render(){
   entries($('meters'),[[tr('loud'),number(r.lufs,'LUFS')],[tr('tp'),number(r.estimatedTruePeakDbtp,'dBTP')],
     [tr('p'),number(r.samplePeakDbfs,'dBFS')],[tr('loss'),number(r.worstMonoLossDb,'dB')]]);
   entries($('more'),[['RMS',number(r.rmsDbfs,'dBFS')],[tr('crest'),number(r.crestDb,'dB')],[tr('balance'),number(r.rightMinusLeftDb,'dB')],
-    [tr('corr'),r.correlation?.toFixed(3)??'N/A'],[tr('intro'),number(r.leadSeconds,'s')],[tr('end'),number(r.tailSeconds,'s')]]);
+    [tr('corr'),r.correlation==null?'N/A':fixed(r.correlation,3)],[tr('intro'),number(r.leadSeconds,'s')],[tr('end'),number(r.tailSeconds,'s')]]);
   $('notes').replaceChildren();
   for(const flag of r.flags.length?r.flags:[{code:'ok',seconds:r.peakSeconds}]){
     const line=document.createElement('div'),button=document.createElement(buf?'button':'time'),p=document.createElement('p');
-    button.textContent=clock(flag.seconds)+'.'+String(Math.floor(flag.seconds*10)%10);button.disabled=!buf||loading;
+    button.textContent=clock(flag.seconds)+decimal()+String(Math.floor(flag.seconds*10)%10);button.disabled=!buf||loading;
     if(buf)button.onclick=()=>seek(Math.max(0,flag.seconds-.4));
     p.textContent=tr(flag.code);line.append(button,p);$('notes').append(line)
   }
