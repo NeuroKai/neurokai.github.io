@@ -23,6 +23,8 @@ node --check audio-lab/app.js
 node .github/tests/audio-lab.cjs
 ```
 
-The fixture reverses the right channel at 0.5 seconds. Expect a mono flag at 0.5 seconds and no flag for identical channels. To test the UI, open the example in each language and check that closing it returns you to the file chooser screen.
+The fixture reverses the right channel at 0.5 seconds. Expect a mono flag at 0.5 seconds and no flag for identical channels.
+
+Open the [numeric example](https://neurokai.github.io/audio-lab/?demo=1#pt) and switch languages without closing it. The tab title should follow the selected language. Check the mono loss, timestamp and correlation in the details. Expect `8,4 dB`, `0:39,0` and `0,540` in Portuguese and Spanish, and `8.4 dB`, `0:39.0` and `0.540` in English. The JSON report should stay identical. Close the example to return to the file chooser.
 
 [Report a reproducible problem](https://github.com/NeuroKai/neurokai.github.io/issues/new). Include language, browser, steps and expected behavior. Use synthetic examples only. Omit private audio, names, file paths and unreleased metadata.
