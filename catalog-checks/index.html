@@ -66,14 +66,14 @@
 <h2><small>02</small>Check the recording separately</h2>
 <p>An ISRC identifies a recording. An identical recording on an album and a compilation can legitimately reuse an ISRC. If one title says “Live” and the other says “Studio”, check the audio source and assignment records. The validator flags repeated ISRCs for review. It cannot prove that two recordings are identical.</p>
 <h2><small>03</small>Reproduce it in Python</h2>
-<p>In a fresh Python 3.9+ environment, install the 0.2.1 baseline for this example with explicit product IDs. Run this from the folder containing the downloaded <code>catalog.csv</code>.</p>
-<pre tabindex="0">python -m pip install music-catalog-toolkit==0.2.1
+<p>In a fresh Python 3.9+ environment, install the <a href="https://pypi.org/project/music-catalog-toolkit/0.3.0/">0.3.0 release</a>. Run this from the folder containing the downloaded <code>catalog.csv</code>.</p>
+<pre tabindex="0">python -m pip install music-catalog-toolkit==0.3.0
 music-catalog-check catalog.csv --format json</pre>
 <p>The original sample prints <code>[]</code> and exits 0. After the edit, expect a single error and exit 1. Exit 2 means the input or invocation needs attention.</p>
-<p><strong>No product IDs?</strong> The 0.2.1 package misses conflicts under <code>release_title</code>. Use <code>release title</code> with a space on that version. <a href="../music-catalog-toolkit/upgrade.html">Try both headers</a> on the same two records and compare the exit codes. The Action below recognizes both spellings.</p>
+<p><strong>No product IDs?</strong> Version 0.3.0 checks both header spellings. The older 0.2.1 package can miss conflicts under <code>release_title</code>. Use <code>release title</code> with a space on that version. <a href="../music-catalog-toolkit/upgrade.html">Try both headers</a> on the same two records and compare the exit codes. The Action below recognizes both spellings.</p>
 <h2><small>04</small>Run the check on pull requests</h2>
 <p>This site uses the same check to keep its downloadable example valid. <a href="https://github.com/NeuroKai/neurokai.github.io/blob/main/.github/workflows/catalog.yml">View the complete workflow</a> or <a href="https://github.com/NeuroKai/neurokai.github.io/actions/workflows/catalog.yml">inspect its runs</a>. After checkout, add this step on a Linux runner with Bash and Python 3.9+.</p>
-<pre tabindex="0">- uses: NeuroKai/music-catalog-toolkit@74702876796e4453ddee105878f7e375288d10ee
+<pre tabindex="0">- uses: NeuroKai/music-catalog-toolkit@b93413706fa98d6ce31d159135d66abf6b0334be
   with:
     catalog: catalog-checks/catalog.csv</pre>
 <p>Set the path and workflow filters to match your repository. Look for the error and review counts in the job summary. The checker omits rows and file names from the summary. Use synthetic files in public projects. Keep sensitive data on approved systems.</p>

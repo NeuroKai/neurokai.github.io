@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: NeuroKai/music-catalog-toolkit@74702876796e4453ddee105878f7e375288d10ee
+      - uses: NeuroKai/music-catalog-toolkit@b93413706fa98d6ce31d159135d66abf6b0334be
         id: check
         with:
           catalog: catalog-checks/catalog.csv
