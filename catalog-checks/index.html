@@ -46,13 +46,13 @@
 <h1>Can two tracks share a UPC?</h1>
 <p class="lead">Yes. A barcode identifies the release. If an album has ten tracks, the same UPC can appear on all ten rows. A conflict arises when the barcode points to different release IDs.</p>
 <div class="links">
-  <a class="button" href="../music-catalog-toolkit/">Try the validator</a>
+  <a class="button" href="../music-catalog-toolkit/?example=clean#en">Try the validator</a>
   <a href="catalog.csv" download>Download sample CSV</a>
 </div>
 <details lang="pt-BR"><summary>Duas faixas podem ter o mesmo UPC?</summary>
-<p>Sim, se fizerem parte do mesmo lançamento. Abra o <a href="../music-catalog-toolkit/#pt">validador</a> e escolha <strong>Exemplo válido</strong>. Troque o segundo <code>demo-01</code> por <code>demo-02</code> e clique em <strong>Validar</strong>. O mesmo código de barras agora aparece em dois produtos distintos. Confira os IDs de origem antes de corrigir a planilha.</p></details>
+<p>Sim, se fizerem parte do mesmo lançamento. Abra o <a href="../music-catalog-toolkit/?example=clean#pt">validador</a> e escolha <strong>Exemplo válido</strong>. Troque o segundo <code>demo-01</code> por <code>demo-02</code> e clique em <strong>Validar</strong>. O mesmo código de barras agora aparece em dois produtos distintos. Confira os IDs de origem antes de corrigir a planilha. Se não houver ID do produto, <a href="../music-catalog-toolkit/upgrade.html">teste a coluna de título do lançamento</a>.</p></details>
 <details lang="es"><summary>¿Pueden dos pistas compartir el mismo UPC?</summary>
-<p>Sí, si pertenecen al mismo lanzamiento. Abre el <a href="../music-catalog-toolkit/#es">validador</a> y selecciona <strong>Ejemplo válido</strong>. Cambia el segundo <code>demo-01</code> por <code>demo-02</code> y pulsa <strong>Validar</strong>. Ahora el mismo código de barras aparece en dos productos. Comprueba sus identificadores originales antes de cambiar la hoja.</p></details>
+<p>Sí, si pertenecen al mismo lanzamiento. Abre el <a href="../music-catalog-toolkit/?example=clean#es">validador</a> y selecciona <strong>Ejemplo válido</strong>. Cambia el segundo <code>demo-01</code> por <code>demo-02</code> y pulsa <strong>Validar</strong>. Ahora el mismo código de barras aparece en dos productos. Comprueba sus identificadores originales antes de cambiar la hoja. Si no hay ID de producto, <a href="../music-catalog-toolkit/upgrade.html">prueba la columna de título del lanzamiento</a>.</p></details>
 <h2><small>01</small>Change one cell</h2>
 <p>Choose <strong>Clean example</strong> in the validator. The two fictional recordings have different ISRCs and share a product ID. Change only the second product ID to <code>demo-02</code> and choose <strong>Validate</strong>.</p>
 <table>
@@ -66,16 +66,17 @@
 <h2><small>02</small>Check the recording separately</h2>
 <p>An ISRC identifies a recording. An identical recording on an album and a compilation can legitimately reuse an ISRC. If one title says “Live” and the other says “Studio”, check the audio source and assignment records. The validator flags repeated ISRCs for review. It cannot prove that two recordings are identical.</p>
 <h2><small>03</small>Reproduce it in Python</h2>
-<p>In a fresh Python 3.9+ environment, install the tested package. Run this from the folder containing the downloaded <code>catalog.csv</code>.</p>
+<p>In a fresh Python 3.9+ environment, install the 0.2.1 baseline for this example with explicit product IDs. Run this from the folder containing the downloaded <code>catalog.csv</code>.</p>
 <pre tabindex="0">python -m pip install music-catalog-toolkit==0.2.1
 music-catalog-check catalog.csv --format json</pre>
 <p>The original sample prints <code>[]</code> and exits 0. After the edit, expect a single error and exit 1. Exit 2 means the input or invocation needs attention.</p>
+<p><strong>No product IDs?</strong> The 0.2.1 package misses conflicts under <code>release_title</code>. Use <code>release title</code> with a space on that version. <a href="../music-catalog-toolkit/upgrade.html">Try both headers</a> on the same two records and compare the exit codes. The Action below recognizes both spellings.</p>
 <h2><small>04</small>Run the check on pull requests</h2>
 <p>This site uses the same check to keep its downloadable example valid. <a href="https://github.com/NeuroKai/neurokai.github.io/blob/main/.github/workflows/catalog.yml">View the complete workflow</a> or <a href="https://github.com/NeuroKai/neurokai.github.io/actions/workflows/catalog.yml">inspect its runs</a>. After checkout, add this step on a Linux runner with Bash and Python 3.9+.</p>
-<pre tabindex="0">- uses: NeuroKai/music-catalog-toolkit@b500a0769096d6cd31ec9cc67f757ac19e32f9f3
+<pre tabindex="0">- uses: NeuroKai/music-catalog-toolkit@74702876796e4453ddee105878f7e375288d10ee
   with:
     catalog: catalog-checks/catalog.csv</pre>
-<p>Set the path and workflow filters to match your repository. Only counts are printed by the checker. Use synthetic files in public projects. Keep sensitive data on approved systems.</p>
+<p>Set the path and workflow filters to match your repository. Look for the error and review counts in the job summary. The checker omits rows and file names from the summary. Use synthetic files in public projects. Keep sensitive data on approved systems.</p>
 <p>Already using beets? <a href="../beets/">Check a library export</a> with the same validator.</p>
 </article>
 <footer><a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md">Validation rules</a>
